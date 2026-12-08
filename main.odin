@@ -14,11 +14,7 @@ WINDOW_HEIGHT :: 515
 
 READ_INTERVAL :: 1.0 // seconds between reads of followers.json
 
-// How often the poller rewrites followers.json. Keep it equal to POLL_INTERVAL
-// in instagram_service/poll_followers.py, whose default is 60.
-POLL_INTERVAL :: 60
-
-// How far past its due time an update may run before the screen calls it overdue.
+// How far past next_ts an update may run before the screen calls it overdue.
 // It covers the poller's request time and the second between this display's reads.
 OVERDUE_GRACE :: 10
 
@@ -27,6 +23,7 @@ Snapshot :: struct {
 	followers_count: int,
 	username:        string,
 	ts:              i64,    // when the count was fetched
+	next_ts:         i64,    // when the poller's next poll is due
 	error:           string, // why the poller exited, once it has
 }
 
@@ -90,7 +87,7 @@ draw_screen :: proc(shown: Snapshot, read_ok: bool) {
 	}
 
 	stale := !read_ok
-	remaining := shown.ts + POLL_INTERVAL - time.to_unix_seconds(time.now())
+	remaining := shown.next_ts - time.to_unix_seconds(time.now())
 	switch {
 	case shown.error != "":
 		draw_footer("updates stopped", rl.ORANGE)

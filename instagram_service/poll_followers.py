@@ -260,8 +260,9 @@ def fetch_count(token: str) -> tuple[int, str | None]:
 
 
 def write_count(count: int, username: str | None) -> None:
+    now = int(time.time())
     payload = json.dumps(
-        {"followers_count": count, "username": username, "ts": int(time.time())}
+        {"followers_count": count, "username": username, "ts": now, "next_ts": now + POLL_INTERVAL}
     )
     write_atomic(OUT_PATH, payload, mode=0o644)
 
