@@ -1,15 +1,10 @@
 #!/usr/bin/env bash
-# Launch the UVULITES live counter display.
-#
-# The Raspberry Pi 4's V3D GPU only exposes desktop OpenGL 3.1, but raylib 6.0
-# requests a 3.3 core context. Without these overrides, window creation fails
-# with "GLX: Failed to create context: GLXBadFBConfig" and the app can't start.
-# Telling Mesa to advertise 3.3 lets the 3.1 hardware satisfy raylib's request
-# (the small 3.1 -> 3.3 feature gap is covered by V3D's GLES 3.1 support).
+# The Pi 4's V3D driver exposes desktop OpenGL 3.1 and raylib 6.0 asks for 3.3, so window
+# creation fails with GLXBadFBConfig. Advertising 3.3 works: V3D's GLES 3.1 covers the gap.
 export MESA_GL_VERSION_OVERRIDE=3.3
 export MESA_GLSL_VERSION_OVERRIDE=330
 
-# Run from the repo dir so `odin run` builds here and the program resolves
-# instagram_service/followers.json relative to the executable.
+# odin run builds the executable in the working directory, and the display looks
+# for instagram_service/followers.json beside its executable.
 cd "$(dirname "$0")" || exit 1
 exec odin run . "$@"
